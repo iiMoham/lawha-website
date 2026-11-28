@@ -6,6 +6,7 @@
 // Guards: only the site's origins, a honeypot field, a per-IP rate limit, strict field checks, and the
 // confirmation only echoes text that can't carry a link.
 import { WorkerMailer } from 'worker-mailer';
+import { saveLead } from './crm.ts';
 import { customerEmail, parseLead, teamEmail } from './emails.ts';
 import { addr, encodeWords } from './headers.ts';
 
@@ -17,7 +18,11 @@ interface Env {
   TEAM_EMAIL: string;
   ALLOWED_ORIGINS: string;
   LIMIT?: { limit(o: { key: string }): Promise<{ success: boolean }> };
+  /** The CRM's `crmIngestLead` function, and its key (secret: CRM_KEY). Unset: no CRM, e-mail only. */
+  CRM_URL?: string;
+  CRM_KEY?: string;
 }
+
 
 const json = (body: unknown, status: number, origin: string | null) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', ...cors(origin) } });
@@ -69,6 +74,7 @@ export default {
     const parsed = parseLead(data);
     if ('bad' in parsed) return json({ success: false, error: 'fields', fields: parsed.bad }, 400, origin);
     const { lead } = parsed;
+    const saved = await saveLead(env, lead);
 
     const fromName = lead.lang === 'ar' ? 'لوحة' : 'Lawha';
     let mailer: WorkerMailer | undefined;
@@ -97,7 +103,8 @@ export default {
     } catch (e) {
       console.error('team mail failed', e);
       await mailer?.close().catch(() => {});
-      return json({ success: false, error: 'send' }, 502, origin);
+      // on the leads board already: the team has it, so the visitor isn't told it failed
+      return saved ? done() : json({ success: false, error: 'send' }, 502, origin);
     }
 
     // the request reached the team; a failed confirmation must not tell the visitor it failed

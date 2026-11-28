@@ -11,7 +11,10 @@ SMTP_PORT = "465"
 SMTP_USER = "no-reply@lawha.tech"
 TEAM_EMAIL = "contact@lawha.tech"
 ALLOWED_ORIGINS = "https://lawha.tech,https://www.lawha.tech,http://127.0.0.1:4321,http://localhost:4321"
+# Each request also goes on the admin site's leads board (the CRM):
+CRM_URL = "https://us-central1-lawha-26863.cloudfunctions.net/crmIngestLead"
 # SMTP_PASS is a secret: npx wrangler secret put SMTP_PASS
+# CRM_KEY is a secret, the same value as the function's CRM_INGEST_KEY: npx wrangler secret put CRM_KEY
 
 # 3 requests a minute per visitor IP
 [[ratelimits]]
