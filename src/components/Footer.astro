@@ -29,7 +29,6 @@ const list = (credits as Credit[]).filter((x) => onPage.some((f) => x.file.endsW
     <div class="meta">
       <nav class="f-links" aria-label={c.nav.brand}>
         {f.links.map((l) => <a class="link" href={l.href.startsWith('/') ? url(l.href) : l.href}>{l.label}</a>)}
-        <button type="button" class="link f-consent" data-consent-open>{c.consent.open}</button>
       </nav>
       <details class="credits">
         <summary>{f.credits}</summary>
@@ -61,9 +60,6 @@ const list = (credits as Credit[]).filter((x) => onPage.some((f) => x.file.endsW
   .meta { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 1.5rem; font-size: var(--step-small); }
   .f-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
   .f-links .link, .credits .link { text-decoration-color: rgb(255 255 255 / 0.55); }
-  /* reopens the cookie banner (Consent.astro); nothing to choose without script */
-  .f-consent { text-align: start; }
-  :global(html:not(.js)) .f-consent { display: none; }
   .credits summary { cursor: pointer; text-decoration: underline; text-underline-offset: 0.3em; text-decoration-color: rgb(255 255 255 / 0.55); list-style: none; }
   .credits summary::-webkit-details-marker { display: none; }
   .credits ul { margin-top: 0.75rem; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.35rem; max-width: 44rem; text-align: left; font-size: 0.875rem; line-height: 1.5; }

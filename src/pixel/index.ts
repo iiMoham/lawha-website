@@ -1,14 +1,13 @@
 // The TikTok Pixel ("Lawha website" in TikTok Events Manager): which ads bring people here, and which of them ask
-// to start. It loads only after the visitor taps «موافق» / "Accept" in the banner (Consent.astro), so until then
-// nothing reaches TikTok. track() calls made before that wait in the page and are dropped with it if the visitor
-// says no. The choice stays in this browser; «خيارات الكوكيز» / "Cookie choices" in the footer changes it.
+// to start. It loads on every page (Base.astro); the privacy policy says so and how to block it. There is no banner.
+// A visitor who said "No thanks" while the site still had one (12 Dec 2026) keeps that choice in this browser.
 // Only production builds load it: `astro dev` never talks to TikTok.
 import './tiktok.js';
 
 export const PIXEL_ID = 'DCE90NRC77U3TBBAC8VG';
-const KEY = 'lawha.consent';
+/** Kept from the old banner: 'denied' means the visitor said no. */
+const DECLINED = 'lawha.consent';
 
-export type Choice = 'granted' | 'denied';
 /** TikTok's standard events we send: a sent «start» form, and a tap on WhatsApp, e-mail or phone. */
 export type PixelEvent = 'SubmitForm' | 'Contact';
 
@@ -16,69 +15,25 @@ interface Ttq {
   load(id: string): void;
   page(): void;
   track(event: PixelEvent): void;
-  grantConsent(): void;
-  revokeConsent(): void;
 }
 const ttq = (): Ttq => (window as unknown as { ttq: Ttq }).ttq;
 
-let loaded = false;
-
-/** The visitor's choice in this browser, or null if they haven't made one (or storage is blocked). */
-export function choice(): Choice | null {
+function declined(): boolean {
   try {
-    const value = localStorage.getItem(KEY);
-    return value === 'granted' || value === 'denied' ? value : null;
+    return localStorage.getItem(DECLINED) === 'denied';
   } catch {
-    return null;
+    return false;
   }
 }
 
-function load(): void {
-  if (loaded || !import.meta.env.PROD) return;
-  loaded = true;
+/** Loads the pixel and counts the page view. */
+export function start(): void {
+  if (!import.meta.env.PROD || declined()) return;
   ttq().load(PIXEL_ID);
   ttq().page();
 }
 
-/** Loads the pixel if the visitor already said yes on an earlier visit. */
-export function startIfAllowed(): void {
-  if (choice() === 'granted') load();
-}
-
-export function choose(value: Choice): void {
-  try {
-    localStorage.setItem(KEY, value);
-  } catch {
-    // Private mode: the choice holds for this page only.
-  }
-  if (value === 'granted') {
-    if (loaded) ttq().grantConsent();
-    else load();
-    return;
-  }
-  if (loaded) ttq().revokeConsent();
-  forget();
-}
-
-/** Removes what the pixel keeps in this browser: its cookies (_ttp, ttcsid…) and its storage keys (tt_…). */
-function forget(): void {
-  const parts = location.hostname.split('.');
-  const domains = ['', `; domain=${location.hostname}`, parts.length > 1 ? `; domain=.${parts.slice(-2).join('.')}` : ''];
-  for (const cookie of document.cookie.split(';')) {
-    const name = cookie.split('=')[0]?.trim() ?? '';
-    if (!/^(_tt|ttcsid)/.test(name)) continue;
-    for (const domain of domains) document.cookie = `${name}=; Max-Age=0; path=/${domain}`;
-  }
-  for (const store of [localStorage, sessionStorage]) {
-    try {
-      for (const key of Object.keys(store)) if (key.startsWith('tt_')) store.removeItem(key);
-    } catch {
-      // storage blocked: nothing kept there either
-    }
-  }
-}
-
-/** Queues a TikTok event; it's sent only if and when the visitor accepts. */
+/** Queues a TikTok event; it waits in the page until the pixel's script arrives (never, if it didn't load). */
 export function track(event: PixelEvent): void {
   ttq().track(event);
 }

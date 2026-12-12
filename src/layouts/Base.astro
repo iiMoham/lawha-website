@@ -1,6 +1,5 @@
 ---
 import '../styles/global.css';
-import Consent from '../components/Consent.astro';
 import { url, type Content } from '../i18n';
 
 // `page` is the path after the language root ('' for home, 'start/' for the form); title and description override the home ones.
@@ -31,7 +30,12 @@ const site = Astro.site ? new URL(url('/'), Astro.site).toString() : '';
   </head>
   <body>
     <slot />
-    <Consent c={c} />
+    <script>
+      // The TikTok Pixel on every page (src/pixel), and Contact on WhatsApp, e-mail and phone links.
+      import { start, watchContacts } from '../pixel';
+      start();
+      watchContacts();
+    </script>
     <script>
       // Fallback for browsers without scroll-driven animations: reveal once when an element enters the viewport.
       if (document.documentElement.classList.contains('no-sda')) {
