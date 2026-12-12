@@ -2,8 +2,10 @@
 // «ابدأ مع لوحة»: four questions, one at a time (name, mobile, type of business, number of screens). The answers go
 // to MAILER_URL (mailer/, our Cloudflare Worker), which e-mails them to the team; then the visitor is sent on to the
 // console's sign-up (CONSOLE_SIGNUP), where the 7-day trial starts.
-// - With script: one question per view, Enter or «التالي» moves on, picking a tile moves on by itself, and the
-//   last tile sends. A plan chosen on a pricing card arrives as ?plan= and rides along to the team.
+// - With script: one question per view, Enter or «التالي» moves on, and tapping a tile moves on by itself (tapping
+//   the chosen one again too, after «رجوع»). A tile question that has an answer shows «التالي»; arrow keys only
+//   change the answer. The last question never sends by itself: «ابدأ تجربتي» does. A plan chosen on a pricing card
+//   arrives as ?plan= and rides along to the team.
 // - Without script: the four questions show together as one form; the mailer redirects back here with ?sent=1,
 //   where a link carries on to the console.
 import { CONSOLE_SIGNUP, MAILER_URL, type Content } from '../i18n';
@@ -188,6 +190,8 @@ const stepOf = (n: number) => s.stepOf.replace('{n}', String(n));
   @keyframes q-back { from { opacity: 0; translate: 0 -18px; } }
   :global(.js) .form:not([data-last]) .submit { display: none; }
   :global(.js) .form:not([data-last]):not([data-tiles]) .next { display: inline-flex; }
+  /* a tile question already answered (back from the next one, or by keyboard): Next carries on */
+  :global(.js) .form:not([data-last])[data-tiles][data-answered] .next { display: inline-flex; }
   :global(.js) .form:not([data-last]):not([data-tiles]) .hint { display: inline; }
   :global(.js) .form:not([data-first]) .back { display: inline-flex; }
   @media (max-width: 36rem) {
@@ -263,6 +267,7 @@ const stepOf = (n: number) => s.stepOf.replace('{n}', String(n));
       form.toggleAttribute('data-first', i === 0);
       form.toggleAttribute('data-last', i === ORDER.length - 1);
       form.toggleAttribute('data-tiles', qs[i]!.tagName === 'FIELDSET');
+      form.toggleAttribute('data-answered', checks[ORDER[i]!]());
       count.textContent = (form.dataset['stepOf'] ?? '').replace('{n}', String(i + 1));
       bar.style.inlineSize = `${((i + 1) / ORDER.length) * 100}%`;
       status.textContent = '';
@@ -276,18 +281,38 @@ const stepOf = (n: number) => s.stepOf.replace('{n}', String(n));
     form.querySelector('[data-next]')!.addEventListener('click', forward);
     form.querySelector('[data-back]')!.addEventListener('click', () => at > 0 && show(at - 1));
     form.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && (e.target as HTMLElement).matches('input.input')) { e.preventDefault(); forward(); }
+      const target = e.target as HTMLElement;
+      if (e.key.startsWith('Arrow')) byKey = true;
+      if (e.key === 'Enter' && target.matches('input.input')) { e.preventDefault(); forward(); }
+      // Enter on a tile: Next, or on the last question, send
+      if (e.key === 'Enter' && target.matches('input[type="radio"]') && at < ORDER.length - 1) { e.preventDefault(); forward(); }
     });
     form.addEventListener('input', (e) => {
       const name = (e.target as HTMLInputElement).name as Q;
       if (name in checks && qs[ORDER.indexOf(name)]!.hasAttribute('data-invalid')) mark(name);
     });
-    // picking a tile is the answer: move on by itself (the last one sends)
+    // Tapping a tile is the answer: move on by itself. Not by arrow keys (they walk through the answers), and not on
+    // the last question, where «ابدأ تجربتي» sends. The tile tapped may already be the answer (back on a question):
+    // no change event then, so pointerdown notes it.
+    let byKey = false;
+    let again: HTMLInputElement | null = null;
+    const last = (input: HTMLInputElement) => input.name === ORDER[ORDER.length - 1];
+    form.addEventListener('pointerdown', (e) => {
+      byKey = false;
+      const input = (e.target as Element).closest('label.tile')?.querySelector<HTMLInputElement>('input[type="radio"]');
+      again = input?.checked ? input : null;
+    });
+    form.addEventListener('click', (e) => {
+      const input = e.target as HTMLInputElement;
+      if (input.type === 'radio' && input === again && !last(input)) window.setTimeout(forward, 260);
+      again = null;
+    });
     form.addEventListener('change', (e) => {
       const input = e.target as HTMLInputElement;
       if (input.type !== 'radio') return;
       mark(input.name as Q);
-      window.setTimeout(() => (input.name === 'screens' ? form.requestSubmit() : forward()), 260);
+      form.toggleAttribute('data-answered', true);
+      if (!byKey && !last(input)) window.setTimeout(forward, 260);
     });
     form.querySelector<HTMLInputElement>('[data-phone]')?.addEventListener('blur', (e) => {
       const input = e.target as HTMLInputElement;
