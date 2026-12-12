@@ -39,7 +39,12 @@ const langShort = n.switchLang === 'en' ? 'EN' : 'ع';
       </nav>
       <div class="actions">
         <a class="lang" href={switchHref} hreflang={n.switchLang} lang={n.switchLang} aria-label={n.switchLabel} title={n.switchLabel}>{langShort}</a>
-        {page !== 'start' && <a class="button nav-cta" href={startHref(c)}>{n.cta} <span class="arrow" aria-hidden="true">→</span></a>}
+        {page !== 'start' && (
+          <a class="button nav-cta" href={startHref(c)}>
+            {n.ctaShort === n.cta ? n.cta : <><span class="cta-long">{n.cta}</span><span class="cta-short">{n.ctaShort}</span></>}
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        )}
       </div>
     </div>
     <span class="progress" aria-hidden="true"></span>
@@ -177,6 +182,15 @@ const langShort = n.switchLang === 'en' ? 'EN' : 'ع';
     .actions { gap: 0.4rem; }
     .nav-cta { padding-inline: 0.9rem; }
     .nav-cta .arrow { display: none; }
+  }
+  /* The narrowest phones (320–368px): a shorter label where the language has one, and a little less air.
+     Only the shown label is in the accessibility tree, so the button's name is what it says. */
+  .cta-short { display: none; }
+  @media (max-width: 23rem) {
+    .header-inner { padding-inline-start: 0.875rem; }
+    .nav-cta { padding-inline: 0.8rem; }
+    .cta-long { display: none; }
+    .cta-short { display: inline; }
   }
 </style>
 

@@ -34,6 +34,8 @@ export const content = {
       switchHref: '/en/', // site-relative: wrap in url() when linking
       switchLang: 'en',
       cta: 'ابدأ الآن',
+      // on the narrowest phones (Nav.astro); the Arabic already fits
+      ctaShort: 'ابدأ الآن',
       menu: 'القائمة',
       close: 'إغلاق',
     },
@@ -304,6 +306,7 @@ export const content = {
       switchHref: '/',
       switchLang: 'ar',
       cta: 'Get started',
+      ctaShort: 'Start',
       menu: 'Menu',
       close: 'Close',
     },
