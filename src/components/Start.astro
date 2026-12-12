@@ -215,6 +215,8 @@ const stepOf = (n: number) => s.stepOf.replace('{n}', String(n));
 </style>
 
 <script>
+  import { track } from '../pixel';
+
   const form = document.querySelector<HTMLFormElement>('[data-form]');
   const done = document.querySelector<HTMLElement>('[data-done]');
   if (form && done) {
@@ -328,6 +330,8 @@ const stepOf = (n: number) => s.stepOf.replace('{n}', String(n));
         });
         const data = (await res.json().catch(() => ({}))) as { success?: string | boolean };
         if (!res.ok || String(data.success) !== 'true') throw new Error('not sent');
+        // TikTok: a lead (only the fact it was sent, never the answers), if the visitor accepted the pixel
+        track('SubmitForm');
         finish();
       } catch {
         fail.hidden = false;

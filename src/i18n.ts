@@ -253,6 +253,16 @@ export const content = {
         ignore: 'ما طلبت شي؟ تجاهل هذي الرسالة.',
       },
     },
+    // The cookie banner for the TikTok Pixel (Consent.astro) and the footer button that reopens it.
+    consent: {
+      label: 'خيارات الكوكيز',
+      text: 'نستخدم بكسل تيك توك لنعرف أي إعلان من إعلاناتنا جابك هنا، وما يشتغل إلا إذا وافقت.',
+      policy: 'التفاصيل',
+      policyHref: '/privacy/#website',
+      accept: 'موافق',
+      decline: 'لا، شكرًا',
+      open: 'خيارات الكوكيز',
+    },
     footer: {
       about: 'لوحة: شاشات القوائم للمقاهي والمطاعم.',
       address: 'الرياض، المملكة العربية السعودية',
@@ -507,6 +517,15 @@ export const content = {
         footer: 'You’re getting this email because you asked about Lawha on our website. Questions? Just reply to this email and it reaches our team.',
         ignore: 'Didn’t ask for this? You can ignore this email.',
       },
+    },
+    consent: {
+      label: 'Cookie choices',
+      text: 'We use the TikTok Pixel to see which of our ads brought you here. It only runs if you agree.',
+      policy: 'Details',
+      policyHref: '/en/privacy/#website',
+      accept: 'Accept',
+      decline: 'No thanks',
+      open: 'Cookie choices',
     },
     footer: {
       about: 'Lawha: menu screens for cafés and restaurants.',
