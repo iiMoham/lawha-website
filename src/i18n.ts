@@ -257,7 +257,7 @@ export const content = {
     },
     footer: {
       about: 'لوحة: شاشات القوائم للمقاهي والمطاعم.',
-      address: 'الرياض، المملكة العربية السعودية',
+      address: 'جدة، المملكة العربية السعودية',
       hours: 'الأحد إلى الخميس، 9 ص – 6 م',
       phone: '056 730 2106',
       whatsapp: 'https://wa.me/966567302106',
@@ -274,7 +274,7 @@ export const content = {
       ],
       credits: 'صور الوجبات من مجموعات مفتوحة',
       creditsTitle: 'مصادر الصور والفيديو',
-      city: 'الرياض 2026',
+      city: 'جدة 2026',
     },
   },
 
@@ -513,7 +513,7 @@ export const content = {
     },
     footer: {
       about: 'Lawha: menu screens for cafés and restaurants.',
-      address: 'Riyadh, Saudi Arabia',
+      address: 'Jeddah, Saudi Arabia',
       hours: 'Sunday to Thursday, 9 am – 6 pm',
       phone: '+966 56 730 2106',
       whatsapp: 'https://wa.me/966567302106',
@@ -530,7 +530,7 @@ export const content = {
       ],
       credits: 'Meal photos from open collections',
       creditsTitle: 'Photo and video sources',
-      city: 'Riyadh 2026',
+      city: 'Jeddah 2026',
     },
   },
 };
