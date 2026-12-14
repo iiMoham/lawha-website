@@ -37,6 +37,18 @@ const site = Astro.site ? new URL(url('/'), Astro.site).toString() : '';
       watchContacts();
     </script>
     <script>
+      // Looping demos (blinking dots, a scanning line, a moving band) pause while their section is off screen, so a
+      // phone isn't running a dozen animations nobody sees. Scroll-driven reveals are left alone.
+      if ('IntersectionObserver' in window && 'getAnimations' in document) {
+        const loops = (el: Element) =>
+          el.getAnimations({ subtree: true }).filter((a) => a.timeline instanceof DocumentTimeline && a.effect?.getTiming().iterations === Infinity);
+        const io = new IntersectionObserver((entries) => {
+          for (const e of entries) for (const a of loops(e.target)) e.isIntersecting ? a.play() : a.pause();
+        }, { rootMargin: '100px 0px' });
+        document.querySelectorAll('main > section, main > aside, body > header').forEach((el) => io.observe(el));
+      }
+    </script>
+    <script>
       // Fallback for browsers without scroll-driven animations: reveal once when an element enters the viewport.
       if (document.documentElement.classList.contains('no-sda')) {
         const targets = document.querySelectorAll<HTMLElement>('[data-reveal], .shutter');

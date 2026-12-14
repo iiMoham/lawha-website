@@ -47,7 +47,7 @@ const list = (credits as Credit[]).filter((x) => onPage.some((f) => x.file.endsW
   .footer { background: var(--accent); color: var(--accent-ink); }
   .f-in { display: flex; flex-direction: column; gap: clamp(3rem, 7vw, 6rem); padding-block: clamp(2.5rem, 5vw, 4rem) 2rem; }
   .f-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 2rem; }
-  .notes { display: grid; grid-template-columns: repeat(4, auto); gap: 0.5rem 3rem; font-size: var(--step-small); line-height: 1.7; align-items: start; }
+  .notes { display: grid; grid-template-columns: repeat(4, auto); gap: 0.5rem clamp(1.5rem, 3vw, 3rem); font-size: var(--step-small); line-height: 1.7; align-items: start; }
   .notes p { max-width: 26ch; }
   .f-brand { display: inline-flex; align-items: center; gap: 0.5rem; font-family: var(--font-display); font-weight: 700; font-size: var(--step-lead); line-height: 1.2; }
   .top { white-space: nowrap; font-size: var(--step-small); text-decoration-color: currentColor; }
@@ -98,4 +98,7 @@ const list = (credits as Credit[]).filter((x) => onPage.some((f) => x.file.endsW
     .credits[open] { grid-column: 1 / -1; }
     .city { grid-column: 2; justify-self: end; padding-block: 0.75rem; }
   }
+  /* the number and the hours never break mid-way (they did around 1024 px in English) */
+  .call a, .place { white-space: nowrap; }
+  .call { white-space: nowrap; }
 </style>

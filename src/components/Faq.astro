@@ -23,7 +23,7 @@ const t = ar
         <Logo size={36} />
         <span class="who"><b>{t.name}</b><span class="on"><i></i>{t.status}</span></span>
       </div>
-      <div class="thread" role="log" aria-live="polite" aria-label={t.thread} data-thread>
+      <div class="thread" role="log" aria-live="polite" aria-label={t.thread} tabindex="0" data-thread>
         {f.items.map((it, i) => (
           <div class="pair" data-qa={i}>
             <p class="msg me">{it.q}</p>
@@ -72,7 +72,6 @@ const t = ar
       const pair = pairs[Number(chip.dataset['ask'])];
       if (!pair) return;
       markAsked(chip);
-      chips.scrollTo({ left: 0 });
       // asked before: bring it to the bottom again
       thread.append(pair);
       const [q, a] = [pair.children[0] as HTMLElement, pair.children[1] as HTMLElement];
@@ -140,11 +139,9 @@ const t = ar
 
   @media (max-width: 54rem) {
     .chat, .asks { grid-column: 1 / -1; }
-    .thread { block-size: 17rem; }
-    /* on a phone the questions sit under the chat like suggested replies, in one scrolling row */
-    .chips { flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scrollbar-width: none; }
-    .chips::-webkit-scrollbar { display: none; }
-    .chip { flex: none; scroll-snap-align: start; white-space: nowrap; }
+    .thread { block-size: 12.5rem; }
+    /* on a phone the questions sit under the chat like suggested replies, wrapped so every one is in view */
+    .chip { padding-inline: 0.85rem; }
   }
   @media (prefers-reduced-motion: reduce) { .pop, .typing span { animation: none; } }
 </style>

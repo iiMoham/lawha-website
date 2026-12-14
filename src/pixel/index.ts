@@ -26,11 +26,25 @@ function declined(): boolean {
   }
 }
 
-/** Loads the pixel and counts the page view. */
+/**
+ * Loads the pixel and counts the page view, 1.5 seconds after the page has finished loading, when the phone is idle (or the
+ * visitor scrolls or taps first): TikTok's script is about 650 KB, more than the rest of the page, so it waits
+ * until the page is usable. Events tracked before then wait in the queue.
+ */
 export function start(): void {
   if (!import.meta.env.PROD || declined()) return;
-  ttq().load(PIXEL_ID);
-  ttq().page();
+  let done = false;
+  const go = () => {
+    if (done) return;
+    done = true;
+    for (const e of ['scroll', 'pointerdown', 'keydown'] as const) removeEventListener(e, go);
+    ttq().load(PIXEL_ID);
+    ttq().page();
+  };
+  const idle = () => setTimeout(() => ('requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 3000 }) : go()), 1500);
+  for (const e of ['scroll', 'pointerdown', 'keydown'] as const) addEventListener(e, go, { once: true, passive: true });
+  if (document.readyState === 'complete') idle();
+  else addEventListener('load', idle, { once: true });
 }
 
 /** Queues a TikTok event; it waits in the page until the pixel's script arrives (never, if it didn't load). */

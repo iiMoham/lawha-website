@@ -123,6 +123,20 @@ const firstLabel = c.playlists[0]?.label ?? '';
     .title:not(.two) .tl { font-size: 1em; }
     .tl-a { display: block; }
   }
+  /* a phone on its side (short and wide): the headline beside the words, and the phone beside the screens, as on a
+     laptop, so the demo isn't four screens of scrolling */
+  @media (max-height: 34rem) and (min-width: 36rem) {
+    .hero { padding-block: 0.75rem 2.5rem; }
+    .intro { display: grid; row-gap: 1rem; align-items: center; }
+    .title { grid-column: 1 / span 7; font-size: clamp(2rem, 4.6vw, 2.75rem); }
+    :root[lang="en"] .title { font-size: clamp(1.75rem, 4.2vw, 2.25rem); }
+    /* English on three lines (as on a phone), so it stays large in the narrower column */
+    .title:not(.two) .tl { font-size: 1em; }
+    .tl-a { display: block; }
+    .copy { grid-column: 8 / -1; gap: 1rem; }
+    .stage { margin-block-start: 1.25rem; grid-template-columns: minmax(14rem, 17rem) minmax(0, 1fr); grid-template-areas: "hint wall-label" "phone wall"; justify-items: stretch; align-items: start; column-gap: 1.5rem; }
+    .s-phone { margin-block-start: 0; }
+  }
 </style>
 
 <script>
